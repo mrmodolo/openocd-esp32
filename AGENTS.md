@@ -73,8 +73,10 @@ passos 1 e 2 são possíveis. Diga isso ao relatar o resultado.
   `Remote 'g' packet reply is too long`.
 - Com `ESP_FLASH_SIZE 0` só há breakpoints de hardware (2 no ESP32): `hbreak`
   ou `thb`, nunca `break`. `thb` é temporário.
-- `make install` fora de uma cópia git grava `v0.12.0-snapshot` em
-  `share/openocd/scripts/target/esp_version.cfg`, o que gera aviso de versão.
+- O `Makefile.am` da raiz foi alterado para que o `make install` grave a versão
+  certa em `share/openocd/scripts/target/esp_version.cfg` mesmo com o build
+  fora do repositório (`guess-rev.sh $(srcdir)`). Não reverta essa mudança.
+  O hook também gera `tcl/target/esp_version.cfg`, ignorado pelo git.
 - Velocidade máxima aceita pelo driver: 1500 kHz (limite do firmware STM32).
 
 ## Regras

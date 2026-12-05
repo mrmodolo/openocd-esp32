@@ -89,6 +89,14 @@ Arquivos alterados (registro do driver no build):
 | `cmake/config.h.in` | `#cmakedefine01 BUILD_DIRTYJTAG` |
 | `cmake/configure.cmake` | desliga `BUILD_DIRTYJTAG` quando não há libusb1 |
 
+Outros arquivos alterados (não ligados ao driver):
+
+| Arquivo | Alteração |
+|---|---|
+| `Makefile.am` | `guess-rev.sh $(srcdir)`: versão certa no `esp_version.cfg` instalado (ver "Problemas", item 4) |
+| `.gitignore` | ignora `tcl/target/esp_version.cfg`, gerado pelo `make install` |
+| `AGENTS.md` | instruções para agentes de código |
+
 ### Protocolo (resumo)
 
 Endpoints bulk: `0x01` (host para adaptador) e `0x82` (adaptador para host),
@@ -468,15 +476,16 @@ testada. Os demais endereços não foram testados.
    (nada foi escrito fora do prefixo). Solução: usar autotools com `--prefix`.
 
 4. **Aviso `binary version doesn't match the .cfg file version`.** O
-   `make install` gera `esp_version.cfg` chamando `guess-rev.sh`, que lê o git do
-   diretório atual. Instalando a partir de um diretório de build fora do
-   repositório, o script devolve `-snapshot`, e o arquivo fica com
-   `v0.12.0-snapshot`. Corrigi o arquivo instalado para `v0.12.0-esp32-20260831`.
-   O aviso volta se você reinstalar a partir de um diretório fora do git. Para
-   evitar, edite o arquivo depois de cada instalação, ou rode o `make install`
-   com o diretório de build dentro do repositório.
-   O build também deixa `tcl/target/esp_version.cfg` no repositório (não
-   ignorado pelo git); pode apagar.
+   `make install` gera `esp_version.cfg` chamando `guess-rev.sh`. O
+   `Makefile.am` da raiz chamava o script sem o diretório do código-fonte, e o
+   script rodava `git describe` no diretório atual. Num build fora do
+   repositório, ele devolvia `-snapshot`, e o arquivo ficava com
+   `v0.12.0-snapshot`. O `src/Makefile.am` já passava o diretório, por isso o
+   binário tinha a versão certa e o `.cfg` não. Corrigido no `Makefile.am`
+   (`guess-rev.sh $(srcdir)`). O `make install` agora grava
+   `v0.12.0-esp32-20260831`, e o aviso não aparece. O hook também grava uma
+   cópia em `tcl/target/esp_version.cfg` dentro do repositório; esse arquivo
+   agora está no `.gitignore`.
 
 5. **`Error: couldn't bind telnet to socket on port 4444: Address already in
    use`.** Outro programa usava a porta 4444 no ambiente dos testes. Não era
