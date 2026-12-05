@@ -16,10 +16,56 @@ firmware do adaptador. Existe um fork do OpenOCD com driver
 ([jeanthom/openocd-dirtyjtag](https://github.com/jeanthom/openocd-dirtyjtag),
 marcado como WIP), mas ele está defasado em relação à API atual.
 
-O driver deste repositório (`src/jtag/drivers/dirtyjtag.c`) foi escrito a
-partir do protocolo do firmware (`src/cmd.c` do DirtyJTAG) e usa o fork do
-jeanthom como referência. O firmware do Pico é um port do DirtyJTAG e usa o
-mesmo protocolo. Os testes foram feitos só com o Pico.
+O driver deste repositório (`src/jtag/drivers/dirtyjtag.c`) é derivado do
+driver do fork do jeanthom, atualizado para a API atual do OpenOCD e conferido
+com o protocolo do firmware (`src/cmd.c` do DirtyJTAG). O copyright original
+(Jean THOMAS, 2020, GPL-2.0-or-later) está mantido no cabeçalho do arquivo. O
+firmware do Pico é um port do DirtyJTAG e usa o mesmo protocolo. Os testes
+foram feitos só com o Pico.
+
+### Origem do código
+
+Fontes usadas:
+
+| Repositório | Commit | Uso |
+|---|---|---|
+| [jeanthom/openocd-dirtyjtag](https://github.com/jeanthom/openocd-dirtyjtag) | `569944a0` (2020-03-29, "Remove unused write TMS function") | driver original `src/jtag/drivers/dirtyjtag.c` e `tcl/interface/dirtyjtag.cfg`, base deste driver |
+| [dirtyjtag/DirtyJTAG](https://github.com/dirtyjtag/DirtyJTAG) | `43530a0` | firmware: protocolo em `src/cmd.c` e `src/jtag.c`, endpoints e VID:PID em `src/usb.c` e `src/usb.h` |
+| [phdussud/pico-dirtyJtag](https://github.com/phdussud/pico-dirtyJtag/) | não registrado | firmware usado no Pico; pinagem do README |
+
+Como o código foi obtido:
+
+```sh
+git clone https://github.com/jeanthom/openocd-dirtyjtag.git
+cd openocd-dirtyjtag
+git checkout 569944a0
+git grep -il dirtyjtag     # arquivos que tocam no driver:
+                           # configure.ac, src/jtag/drivers/Makefile.am,
+                           # src/jtag/drivers/dirtyjtag.c, src/jtag/interfaces.c,
+                           # tcl/interface/dirtyjtag.cfg
+```
+
+O fork é baseado no OpenOCD de 2020, e a API mudou desde então. Por isso o
+driver não foi aplicado como patch. O arquivo foi reescrito sobre a mesma
+estrutura, e o registro no build foi refeito nos arquivos atuais deste
+repositório (ver "O que foi alterado").
+
+Mudanças em relação ao driver original:
+
+- API atual do OpenOCD: `transport_ids`/`transport_preferred_id` no lugar de
+  `transports = jtag_only`, `execute_queue(struct jtag_command *)`,
+  `enum tap_state` no lugar de `tap_state_t`, `adapter driver` no `.cfg` no
+  lugar de `interface`;
+- erros de USB retornados como `ERROR_JTAG_DEVICE_ERROR` no lugar de `assert`;
+- `printf` de depuração removidos;
+- TRST e SRST tratados como ativos em nível baixo;
+- estado do TAP correto depois do scan (o original deixava `DREXIT1`);
+- pacotes de `CMD_XFER` com até 62 bytes e `EXTEND_LENGTH` para mais de 255
+  bits (o original usava 30 bytes fixos);
+- último bit do scan lido com `CMD_CLK | READOUT` no mesmo pacote, no lugar de
+  `CMD_SETSIG` seguido de `CMD_GETSIG`;
+- sequências de TMS agrupadas em `CMD_CLK` (uma transferência por bloco de
+  bits iguais), no lugar de dois `CMD_SETSIG` por bit.
 
 ## O que foi alterado
 

@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 /*
- * DirtyJTAG adapter driver (STM32F1 based, https://github.com/dirtyjtag/DirtyJTAG)
+ * DirtyJTAG adapter driver (https://github.com/dirtyjtag/DirtyJTAG)
  *
- * Based on the original driver by Jean THOMAS (jeanthom/openocd-dirtyjtag).
+ * Copyright (C) 2020 Jean THOMAS <pub0@git.jeanthomas.me>
+ *
+ * Derived from the original driver src/jtag/drivers/dirtyjtag.c in
+ * https://github.com/jeanthom/openocd-dirtyjtag, commit 569944a0
+ * ("Remove unused write TMS function", 2020-03-29). Updated to the current
+ * OpenOCD API and checked against the command protocol in the DirtyJTAG
+ * firmware (src/cmd.c). See README-dirtyJtag.md for the list of changes.
  */
 
 #ifdef HAVE_CONFIG_H
