@@ -5,7 +5,7 @@
  *
  * Copyright (C) 2020 Jean THOMAS <pub0@git.jeanthomas.me>
  *
- * Derived from the original driver src/jtag/drivers/dirtyjtag.c in
+ * Derived from the original DirtyJTAG driver in
  * https://github.com/jeanthom/openocd-dirtyjtag, commit 569944a0
  * ("Remove unused write TMS function", 2020-03-29). Updated to the current
  * OpenOCD API and checked against the command protocol in the DirtyJTAG
@@ -18,6 +18,7 @@
 
 #include <jtag/interface.h>
 #include <jtag/commands.h>
+#include <helper/bits.h>
 #include <helper/log.h>
 #include "libusb_helper.h"
 
@@ -41,10 +42,10 @@
 #define XFER_EXTEND_LENGTH	0x40	/* length byte is offset by 256 bits */
 
 /* Signals */
-#define SIG_TDI		(1 << 2)
-#define SIG_TMS		(1 << 4)
-#define SIG_TRST	(1 << 5)
-#define SIG_SRST	(1 << 6)
+#define SIG_TDI		BIT(2)
+#define SIG_TMS		BIT(4)
+#define SIG_TRST	BIT(5)
+#define SIG_SRST	BIT(6)
 
 /*
  * One XFER command carries 2 header bytes plus the data bytes, and the whole
