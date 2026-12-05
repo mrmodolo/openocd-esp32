@@ -199,7 +199,7 @@ dist-hook:
 	done
 
 ESP_VERSION_CFG = $(srcdir)/$(TCL_PATH)/target/esp_version.cfg
-VER:=$(VERSION)$(shell $(srcdir)/guess-rev.sh | grep -o "^[^-]*-\?[^-]*-\?[^-]*")
+VER:=$(VERSION)$(shell $(srcdir)/guess-rev.sh $(srcdir) | grep -o "^[^-]*-\?[^-]*-\?[^-]*")
 install-data-hook:
 	@printf "# SPDX-License-Identifier: GPL-2.0-or-later\n\n" > $(ESP_VERSION_CFG)
 	@echo "set EXPECTED_VER \"$(VER)\"" >> $(ESP_VERSION_CFG)
