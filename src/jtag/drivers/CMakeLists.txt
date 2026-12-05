@@ -212,6 +212,10 @@ if(BUILD_BCM2835GPIO)
     target_sources(ocdjtagdrivers PRIVATE bcm2835gpio.c)
 endif()
 
+if(BUILD_DIRTYJTAG)
+    target_sources(ocdjtagdrivers PRIVATE dirtyjtag.c)
+endif()
+
 if(BUILD_OPENJTAG)
     target_sources(ocdjtagdrivers PRIVATE openjtag.c)
 endif()

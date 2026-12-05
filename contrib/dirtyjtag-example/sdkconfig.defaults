@@ -1,0 +1,3 @@
+CONFIG_IDF_TARGET="esp32"
+# -Og: keeps variables and line numbers usable in GDB
+CONFIG_COMPILER_OPTIMIZATION_DEBUG=y

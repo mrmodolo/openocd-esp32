@@ -186,6 +186,9 @@ endif
 if BCM2835GPIO
 DRIVERFILES += %D%/bcm2835gpio.c
 endif
+if DIRTYJTAG
+DRIVERFILES += %D%/dirtyjtag.c
+endif
 if OPENJTAG
 DRIVERFILES += %D%/openjtag.c
 endif

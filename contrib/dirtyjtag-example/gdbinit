@@ -1,0 +1,7 @@
+set remotetimeout 20
+target extended-remote :3334
+set remote hardware-breakpoint-limit 2
+mon reset halt
+flushregs
+thb app_main
+c

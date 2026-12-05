@@ -160,6 +160,9 @@
 /* 0 if you don't want CH347-based Programmer */
 #cmakedefine01 BUILD_CH347
 
+/* 0 if you don't want DirtyJTAG Programmer */
+#cmakedefine01 BUILD_DIRTYJTAG
+
 /* 0 if you don't want T-Head CK-Link JTAG Probe */
 #cmakedefine01 BUILD_CKLINK
 
